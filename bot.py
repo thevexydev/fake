@@ -409,6 +409,20 @@ _YTDL_BASE = {
     "extractor_args": {"youtube": {"player_client": ["android", "web", "ios"]}},
 }
 
+# Optional YouTube authentication cookies.
+# Upload cookies.txt beside this bot.py, or set YTDLP_COOKIES_FILE
+# to the absolute path of your Netscape-format cookies file in Pterodactyl.
+_COOKIES_ENV = os.getenv("YTDLP_COOKIES_FILE", "").strip()
+_COOKIES_PATH = Path(_COOKIES_ENV).expanduser() if _COOKIES_ENV else Path(__file__).resolve().parent / "cookies.txt"
+
+if _COOKIES_PATH.is_file():
+    _YTDL_BASE["cookiefile"] = str(_COOKIES_PATH.resolve())
+    print(f"🍪 YouTube cookies enabled: {_COOKIES_PATH.name}")
+elif _COOKIES_ENV:
+    print(f"⚠️ YTDLP_COOKIES_FILE was set but file was not found: {_COOKIES_PATH}")
+else:
+    print("ℹ️ No cookies.txt found; YouTube may request authentication.")
+
 @dataclass
 class Track:
     title: str
